@@ -1,0 +1,88 @@
+{
+  "id": "bfs-01",
+  "title": "Paket yang Hilang",
+  "mode": "bfs",
+  "modeLabel": "Graph Traversal · BFS",
+  "objective": "Temukan simpul target T dengan memproses Queue dari kiri ke kanan.",
+  "startNode": "A",
+  "targetNode": "T",
+  "nodes": [
+    {
+      "id": "A",
+      "label": "A",
+      "x": 0.15,
+      "y": 0.5
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "x": 0.36,
+      "y": 0.25
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "x": 0.36,
+      "y": 0.72
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "x": 0.6,
+      "y": 0.18
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "x": 0.6,
+      "y": 0.48
+    },
+    {
+      "id": "F",
+      "label": "F",
+      "x": 0.6,
+      "y": 0.8
+    },
+    {
+      "id": "T",
+      "label": "T",
+      "x": 0.84,
+      "y": 0.48
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "B",
+      "to": "E"
+    },
+    {
+      "from": "C",
+      "to": "F"
+    },
+    {
+      "from": "D",
+      "to": "T"
+    },
+    {
+      "from": "E",
+      "to": "T"
+    }
+  ],
+  "scoring": {
+    "threeStars": 6,
+    "twoStars": 7
+  },
+  "conceptSummary": "BFS menjelajah graph per lapisan. Queue menyimpan simpul yang menunggu giliran, dan simpul di bagian depan diproses lebih dahulu."
+}

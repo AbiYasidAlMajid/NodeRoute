@@ -1,0 +1,91 @@
+{
+  "id": "tree-01",
+  "title": "Urutan Pohon Pertama",
+  "mode": "preorder",
+  "modeLabel": "Tree Traversal · Pre-order",
+  "objective": "Kunjungi semua simpul. Cari pola Root, Kiri, lalu Kanan.",
+  "nodes": [
+    {
+      "id": "A",
+      "label": "A",
+      "x": 0.5,
+      "y": 0.15
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "x": 0.28,
+      "y": 0.4
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "x": 0.72,
+      "y": 0.4
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "x": 0.16,
+      "y": 0.72
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "x": 0.4,
+      "y": 0.72
+    },
+    {
+      "id": "F",
+      "label": "F",
+      "x": 0.62,
+      "y": 0.72
+    },
+    {
+      "id": "G",
+      "label": "G",
+      "x": 0.84,
+      "y": 0.72
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "B",
+      "to": "E"
+    },
+    {
+      "from": "C",
+      "to": "F"
+    },
+    {
+      "from": "C",
+      "to": "G"
+    }
+  ],
+  "optimalOrder": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "C",
+    "F",
+    "G"
+  ],
+  "scoring": {
+    "threeStarsMaxDeviations": 0,
+    "twoStarsMaxDeviations": 2
+  },
+  "conceptSummary": "Pre-order mengunjungi root lebih dahulu, lalu subtree kiri, kemudian subtree kanan. Mencoba urutan berbeda membantu melihat mengapa urutan traversal diperlukan."
+}

@@ -1,0 +1,20 @@
+{
+  "levels": [
+    {
+      "id": "tree-01",
+      "title": "Urutan Pohon Pertama",
+      "worldLabel": "Dunia Tree",
+      "mode": "preorder",
+      "description": "Temukan pola Root, Kiri, lalu Kanan.",
+      "file": "./data/levels/tree-01.json"
+    },
+    {
+      "id": "bfs-01",
+      "title": "Paket yang Hilang",
+      "worldLabel": "Dunia Graph",
+      "mode": "bfs",
+      "description": "Gunakan Queue untuk mencari target lapis demi lapis.",
+      "file": "./data/levels/bfs-01.json"
+    }
+  ]
+}
