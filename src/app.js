@@ -21,6 +21,8 @@ const queueView = new QueueView();
 const hintView = new HintView();
 const resultView = new ResultView();
 const renderer = new SvgRenderer(document.querySelector("#game-board"));
+const resetProgressButton = document.querySelector("#reset-progress-button");
+const resetProgressStatus = document.querySelector("#reset-progress-status");
 const engine = new GameEngine({
   renderer,
   hud,
@@ -59,9 +61,38 @@ async function bootstrap() {
   }
 }
 
-document
-  .querySelector("#start-button")
-  .addEventListener("click", () => screens.show("levels"));
+async function resetAllProgress() {
+  const hasSavedProgress = progress.hasProgress();
+
+  if (!hasSavedProgress) {
+    resetProgressStatus.textContent = "Belum ada progres yang tersimpan.";
+
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Reset semua progres NodeRoute?\n\n" +
+      "Semua bintang dan catatan terbaik akan dihapus. " +
+      "Tindakan ini tidak dapat dibatalkan.",
+  );
+
+  if (!confirmed) {
+    resetProgressStatus.textContent = "Reset progres dibatalkan.";
+
+    return;
+  }
+
+  progress.resetProgress();
+
+  resetProgressStatus.textContent = "Semua progres berhasil direset.";
+
+  await bootstrap();
+}
+
+document.querySelector("#start-button").addEventListener("click", () => {
+  resetProgressStatus.textContent = "";
+  screens.show("levels");
+});
 document
   .querySelectorAll('[data-action="home"]')
   .forEach((el) => el.addEventListener("click", () => screens.show("home")));
@@ -92,5 +123,7 @@ document
 document
   .querySelector("#finish-neighbors-button")
   .addEventListener("click", () => engine.finishBfsExpansion());
+
+resetProgressButton.addEventListener("click", resetAllProgress);
 
 bootstrap();
