@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,6 +11,7 @@
   <link rel="stylesheet" href="./assets/styles/components.css">
   <link rel="stylesheet" href="./assets/styles/game.css">
 </head>
+
 <body>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
   <main id="main-content" class="app-shell">
@@ -25,28 +27,40 @@
     <section id="levels-screen" class="screen" aria-labelledby="level-title" hidden>
       <header class="screen-header">
         <button class="button button--ghost" data-action="home" type="button">Beranda</button>
-        <div><p class="eyebrow">Pilih tantangan</p><h2 id="level-title">Level MVP</h2></div>
+        <div>
+          <p class="eyebrow">Pilih tantangan</p>
+          <h2 id="level-title">Level MVP</h2>
+        </div>
       </header>
+      <div id="level-error" class="level-error" role="alert document" hidden>
+        <strong>Level tidak dapat dimuat</strong>
+        <pre id="level-error-message"></pre>
+      </div>
+
       <div id="level-list" class="level-grid" aria-live="polite"></div>
     </section>
 
     <section id="game-screen" class="screen" aria-labelledby="game-title" hidden>
       <header class="game-header">
         <button class="button button--ghost" data-action="levels" type="button">Keluar</button>
-        <div><p id="game-mode" class="eyebrow"></p><h2 id="game-title">Memuat level...</h2></div>
-        <div class="game-status">
-        <div id="step-counter" class="status-pill">Langkah: 0</div>
-        <div id="deviation-counter" class="status-pill" hidden>
-          Penyimpangan: 0
+        <div>
+          <p id="game-mode" class="eyebrow"></p>
+          <h2 id="game-title">Memuat level...</h2>
         </div>
-      </div>
+        <div class="game-status">
+          <div id="step-counter" class="status-pill">Langkah: 0</div>
+          <div id="deviation-counter" class="status-pill" hidden>
+            Penyimpangan: 0
+          </div>
+        </div>
       </header>
 
       <div class="game-layout">
         <section class="game-board-panel" aria-label="Arena permainan">
           <p id="game-objective" class="objective"></p>
           <div id="feedback" class="feedback" role="status" aria-live="polite">Pilih simpul untuk memulai.</div>
-          <svg id="game-board" class="game-board" viewBox="0 0 1000 620" role="img" aria-labelledby="board-title board-description">
+          <svg id="game-board" class="game-board" viewBox="0 0 1000 620" role="img"
+            aria-labelledby="board-title board-description">
             <title id="board-title">Peta simpul NodeRoute</title>
             <desc id="board-description">Pilih simpul menggunakan sentuhan atau klik.</desc>
           </svg>
@@ -59,12 +73,69 @@
           </section>
           <section id="queue-panel" class="panel" hidden>
             <h3>Antrean (Queue)</h3>
-            <p class="panel-note">Bagian kiri diproses lebih dahulu.</p>
-            <div id="queue-view" class="queue-view"></div>
+
+            <p class="panel-note">
+              Data keluar dari depan dan masuk dari belakang.
+            </p>
+
+            <div class="queue-direction" aria-hidden="true">
+              <span>Depan</span>
+              <span>Belakang</span>
+            </div>
+
+            <div id="queue-view" class="queue-view" aria-label="Isi Queue" aria-live="polite"></div>
+
+            <p id="queue-next" class="queue-next"></p>
           </section>
+          <section id="bfs-controls" class="panel bfs-controls" hidden>
+            <h3>Kontrol BFS</h3>
+
+            <p id="bfs-phase-message" class="panel-note"></p>
+
+            <button id="process-front-button" class="button button--primary" type="button">
+              Proses bagian depan
+            </button>
+
+            <button id="finish-neighbors-button" class="button" type="button" hidden>
+              Selesai mencari tetangga
+            </button>
+
+            <p id="current-node-display" class="current-node-display" hidden></p>
+          </section>
+          <section class="panel hint-panel">
+            <div class="hint-header">
+              <div>
+                <h3>Butuh bantuan?</h3>
+                <p class="panel-note">
+                  Petunjuk diberikan sedikit demi sedikit.
+                </p>
+              </div>
+
+              <span id="hint-counter" class="hint-counter">
+                0 petunjuk
+              </span>
+            </div>
+
+            <button id="hint-button" class="button button--hint" type="button">
+              Minta petunjuk
+            </button>
+
+            <div id="hint-content" class="hint-content" role="status" aria-live="polite" hidden>
+              <strong id="hint-title"></strong>
+              <p id="hint-message"></p>
+
+              <div id="hint-progress" class="hint-progress" aria-label="Tingkat petunjuk"></div>
+            </div>
+          </section>
+
           <section class="panel controls-panel">
-            <button id="undo-button" class="button" type="button">Urungkan</button>
-            <button id="restart-button" class="button" type="button">Ulangi</button>
+            <button id="undo-button" class="button" type="button">
+              Urungkan
+            </button>
+
+            <button id="restart-button" class="button" type="button">
+              Ulangi
+            </button>
           </section>
         </aside>
       </div>
@@ -77,6 +148,26 @@
       <h2 id="result-title">Hebat!</h2>
       <div id="result-stars" class="stars" aria-label="Hasil bintang"></div>
       <p id="result-summary"></p>
+
+      <section id="order-comparison" class="order-comparison" aria-labelledby="comparison-title" hidden>
+        <h3 id="comparison-title">Bandingkan urutan</h3>
+
+        <div class="comparison-row">
+          <span class="comparison-label">Urutanmu</span>
+          <div id="player-order-result" class="comparison-tokens"></div>
+        </div>
+
+        <div class="comparison-row">
+          <span class="comparison-label">Pre-order</span>
+          <div id="optimal-order-result" class="comparison-tokens"></div>
+        </div>
+
+        <p class="comparison-note">
+          Tanda berbeda menunjukkan posisi yang tidak sesuai dengan
+          urutan pre-order.
+        </p>
+      </section>
+
       <p id="concept-summary" class="concept-summary"></p>
       <div class="dialog-actions">
         <button id="retry-button" class="button" type="button">Coba lagi</button>
@@ -87,4 +178,5 @@
 
   <script type="module" src="./src/app.js"></script>
 </body>
+
 </html>

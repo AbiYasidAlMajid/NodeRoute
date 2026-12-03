@@ -1,10 +1,92 @@
 import fs from 'node:fs/promises';
-const manifest = JSON.parse(await fs.readFile(new URL('../data/levels.json', import.meta.url)));
-for (const item of manifest.levels) {
-  const relative = item.file.replace('./data/', '../data/');
-  const level = JSON.parse(await fs.readFile(new URL(relative, import.meta.url)));
-  const ids = new Set(level.nodes.map((node) => node.id));
-  if (ids.size !== level.nodes.length) throw new Error(`${level.id}: ID node tidak unik`);
-  for (const edge of level.edges) if (!ids.has(edge.from) || !ids.has(edge.to)) throw new Error(`${level.id}: edge tidak valid`);
-  console.log(`OK ${level.id}`);
+import {
+  LevelValidator
+} from '../src/core/level-validator.js';
+
+const validator = new LevelValidator();
+
+const manifestUrl = new URL(
+  '../data/levels.json',
+  import.meta.url
+);
+
+const manifest = JSON.parse(
+  await fs.readFile(
+    manifestUrl,
+    'utf8'
+  )
+);
+
+if (!Array.isArray(manifest.levels)) {
+  throw new Error(
+    'data/levels.json harus memiliki array levels.'
+  );
+}
+
+let passed = 0;
+let failed = 0;
+
+for (const metadata of manifest.levels) {
+  const relativePath =
+    metadata.file.replace(
+      './data/',
+      '../data/'
+    );
+
+  const fileUrl = new URL(
+    relativePath,
+    import.meta.url
+  );
+
+  try {
+    const level = JSON.parse(
+      await fs.readFile(
+        fileUrl,
+        'utf8'
+      )
+    );
+
+    if (level.id !== metadata.id) {
+      throw new Error(
+        `ID file "${level.id}" berbeda dari ` +
+        `manifest "${metadata.id}".`
+      );
+    }
+
+    if (level.mode !== metadata.mode) {
+      throw new Error(
+        `Mode file "${level.mode}" berbeda dari ` +
+        `manifest "${metadata.mode}".`
+      );
+    }
+
+    validator.validate(level);
+
+    passed += 1;
+
+    console.log(
+      `OK  ${metadata.id}`
+    );
+  } catch (error) {
+    failed += 1;
+
+    console.error(
+      `GAGAL  ${metadata.id}`
+    );
+
+    console.error(
+      error instanceof Error
+        ? error.message
+        : error
+    );
+  }
+}
+
+console.log('');
+console.log(
+  `${passed} level valid, ${failed} level gagal.`
+);
+
+if (failed > 0) {
+  process.exitCode = 1;
 }

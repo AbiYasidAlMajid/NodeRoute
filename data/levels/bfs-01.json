@@ -81,8 +81,9 @@
     }
   ],
   "scoring": {
-    "threeStars": 6,
-    "twoStars": 7
+    "threeStarsMaxInvalidAttempts": 0,
+    "twoStarsMaxInvalidAttempts": 2,
+    "twoStarsMaxHints": 2
   },
   "conceptSummary": "BFS menjelajah graph per lapisan. Queue menyimpan simpul yang menunggu giliran, dan simpul di bagian depan diproses lebih dahulu."
 }
