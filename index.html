@@ -96,8 +96,96 @@
             <div id="queue-view" class="queue-view" aria-label="Isi Queue" aria-live="polite"></div>
 
             <p id="queue-next" class="queue-next"></p>
+            <div id="bfs-legend" class="bfs-legend" aria-labelledby="bfs-legend-title">
+              <h4 id="bfs-legend-title">
+                Status Simpul
+              </h4>
+
+              <ul class="bfs-legend__list">
+                <li class="bfs-legend__item">
+                  <span class="legend-node legend-node--current" aria-hidden="true">
+                    ●
+                  </span>
+
+                  <span>
+                    <strong>Sedang diproses</strong>
+                    <small>Simpul yang tetangganya sedang diperiksa</small>
+                  </span>
+                </li>
+
+                <li class="bfs-legend__item">
+                  <span class="legend-node legend-node--discovered" aria-hidden="true">
+                    ◆
+                  </span>
+
+                  <span>
+                    <strong>Sudah ditemukan</strong>
+                    <small>Menunggu giliran di dalam Queue</small>
+                  </span>
+                </li>
+
+                <li class="bfs-legend__item">
+                  <span class="legend-node legend-node--visited" aria-hidden="true">
+                    ✓
+                  </span>
+
+                  <span>
+                    <strong>Sudah diproses</strong>
+                    <small>Pemeriksaan simpul telah dilakukan</small>
+                  </span>
+                </li>
+
+                <li class="bfs-legend__item">
+                  <span class="legend-node legend-node--target" aria-hidden="true">
+                    ◎
+                  </span>
+
+                  <span>
+                    <strong>Target</strong>
+                    <small>Paket yang sedang dicari</small>
+                  </span>
+                </li>
+              </ul>
+            </div>
           </section>
           <section id="bfs-controls" class="panel bfs-controls" hidden>
+            <div id="bfs-phase-indicator" class="bfs-phase-indicator" aria-label="Tahapan permainan BFS">
+              <div class="bfs-phase" data-bfs-phase="queue">
+                <span class="bfs-phase__number">1</span>
+
+                <span class="bfs-phase__content">
+                  <strong>Proses Queue</strong>
+                  <small>Ambil simpul depan</small>
+                </span>
+              </div>
+
+              <span class="bfs-phase-connector" aria-hidden="true">
+                →
+              </span>
+
+              <div class="bfs-phase" data-bfs-phase="neighbors">
+                <span class="bfs-phase__number">2</span>
+
+                <span class="bfs-phase__content">
+                  <strong>Cari Tetangga</strong>
+                  <small>Bangun Queue</small>
+                </span>
+              </div>
+
+              <span class="bfs-phase-connector" aria-hidden="true">
+                →
+              </span>
+
+              <div class="bfs-phase" data-bfs-phase="finish">
+                <span class="bfs-phase__number">3</span>
+
+                <span class="bfs-phase__content">
+                  <strong>Selesaikan</strong>
+                  <small>Lanjutkan proses</small>
+                </span>
+              </div>
+            </div>
+
             <h3>Kontrol BFS</h3>
 
             <p id="bfs-phase-message" class="panel-note"></p>
@@ -176,6 +264,103 @@
           Tanda berbeda menunjukkan posisi yang tidak sesuai dengan
           urutan pre-order.
         </p>
+      </section>
+      <section id="bfs-reflection" class="bfs-reflection" aria-labelledby="bfs-reflection-title" hidden>
+        <div class="bfs-reflection__header">
+          <div>
+            <p class="eyebrow">
+              Refleksi BFS
+            </p>
+
+            <h3 id="bfs-reflection-title">
+              Perjalanan paketmu
+            </h3>
+          </div>
+
+          <span id="bfs-reflection-badge" class="bfs-reflection__badge">
+            FIFO
+          </span>
+        </div>
+
+        <div class="reflection-stat-grid">
+          <div class="reflection-stat">
+            <span class="reflection-stat__label">
+              Percobaan keliru
+            </span>
+
+            <strong id="bfs-invalid-attempts" class="reflection-stat__value">
+              0
+            </strong>
+          </div>
+
+          <div class="reflection-stat">
+            <span class="reflection-stat__label">
+              Petunjuk digunakan
+            </span>
+
+            <strong id="bfs-hints-used" class="reflection-stat__value">
+              0
+            </strong>
+          </div>
+        </div>
+
+        <div class="reflection-order">
+          <div class="reflection-order__header">
+            <strong>Urutan ditemukan</strong>
+
+            <span>
+              Masuk ke Queue
+            </span>
+          </div>
+
+          <div id="bfs-discovered-order" class="reflection-order__tokens" aria-label="Urutan simpul ditemukan"></div>
+        </div>
+
+        <div class="reflection-order">
+          <div class="reflection-order__header">
+            <strong>Urutan diproses</strong>
+
+            <span>
+              Keluar dari Queue
+            </span>
+          </div>
+
+          <div id="bfs-processed-order" class="reflection-order__tokens" aria-label="Urutan simpul diproses"></div>
+        </div>
+
+        <div class="fifo-explanation">
+          <span class="fifo-explanation__icon" aria-hidden="true">
+            ⇥
+          </span>
+
+          <p id="bfs-fifo-explanation">
+            Simpul yang ditemukan lebih dahulu akan diproses lebih dahulu.
+          </p>
+        </div>
+
+        <div class="reflection-question">
+          <p class="reflection-question__label">
+            Pertanyaan refleksi
+          </p>
+
+          <p id="bfs-reflection-question">
+            Mengapa urutan simpul yang diproses mengikuti urutan dalam Queue?
+          </p>
+
+          <button id="toggle-reflection-answer" class="button button--reflection" type="button" aria-expanded="false"
+            aria-controls="bfs-reflection-answer">
+            Lihat penjelasan
+          </button>
+
+          <div id="bfs-reflection-answer" class="reflection-answer" hidden>
+            <strong>Jawaban</strong>
+
+            <p id="bfs-reflection-answer-text">
+              Queue memakai FIFO. Simpul yang masuk lebih dahulu keluar dan
+              diproses lebih dahulu.
+            </p>
+          </div>
+        </div>
       </section>
 
       <p id="concept-summary" class="concept-summary"></p>

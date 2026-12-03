@@ -116,7 +116,7 @@ export class SvgRenderer {
       const isInteractive =
         isBfsExploration && !isVisited && !isCurrent && !isDiscovered;
 
-      nodeElement.classList.toggle("node--visited", isVisited);
+      nodeElement.classList.toggle("node--visited", isVisited && !isCurrent);
 
       nodeElement.classList.toggle(
         "node--available",

@@ -24,6 +24,17 @@ export class BfsControlsView {
       document.querySelector(
         '#current-node-display'
       );
+
+    this.phaseElements = [
+      ...document.querySelectorAll(
+        '[data-bfs-phase]'
+      )
+    ];
+
+    this.phaseIndicator =
+      document.querySelector(
+        '#bfs-phase-indicator'
+      );
   }
 
   update(state) {
@@ -36,26 +47,117 @@ export class BfsControlsView {
       return;
     }
 
+    const activePhase =
+      this.getActivePhase(state);
+
+    this.updatePhaseIndicator(
+      activePhase
+    );
+
+    this.updateControls(
+      state,
+      activePhase
+    );
+  }
+
+  getActivePhase(state) {
+    if (!state.currentNode) {
+      return 'queue';
+    }
+
+    if (
+      state.availableNeighbors.length > 0
+    ) {
+      return 'neighbors';
+    }
+
+    return 'finish';
+  }
+
+  updatePhaseIndicator(activePhase) {
+    const phaseOrder = [
+      'queue',
+      'neighbors',
+      'finish'
+    ];
+
+    const activeIndex =
+      phaseOrder.indexOf(activePhase);
+
+    this.phaseElements.forEach(
+      (element) => {
+        const phase =
+          element.dataset.bfsPhase;
+
+        const phaseIndex =
+          phaseOrder.indexOf(phase);
+
+        const isActive =
+          phase === activePhase;
+
+        const isCompleted =
+          phaseIndex < activeIndex;
+
+        element.classList.toggle(
+          'bfs-phase--active',
+          isActive
+        );
+
+        element.classList.toggle(
+          'bfs-phase--completed',
+          isCompleted
+        );
+
+        if (isActive) {
+          element.setAttribute(
+            'aria-current',
+            'step'
+          );
+        } else {
+          element.removeAttribute(
+            'aria-current'
+          );
+        }
+      }
+    );
+
+    const phaseLabels = {
+      queue: 'Proses Queue',
+      neighbors: 'Cari Tetangga',
+      finish: 'Selesaikan Pemeriksaan'
+    };
+
+    this.phaseIndicator.setAttribute(
+      'aria-label',
+      `Fase BFS aktif: ${phaseLabels[activePhase]}`
+    );
+  }
+
+  updateControls(state, activePhase) {
     const hasCurrentNode =
       Boolean(state.currentNode);
 
     this.processButton.hidden =
-      hasCurrentNode;
+      activePhase !== 'queue';
 
     this.processButton.disabled =
+      activePhase !== 'queue' ||
       state.queue.length === 0;
 
     this.finishButton.hidden =
-      !hasCurrentNode;
+      activePhase === 'queue';
+
+    this.finishButton.disabled =
+      activePhase !== 'finish';
 
     this.currentDisplay.hidden =
       !hasCurrentNode;
 
-    if (!hasCurrentNode) {
+    if (activePhase === 'queue') {
       this.phaseMessage.textContent =
         state.queue.length > 0
-          ? 'Ambil simpul dari depan Queue untuk mulai memeriksa tetangganya.'
-          : 'Queue kosong.';
+          ? 'Amati Queue, lalu ambil simpul dari bagian depan.'
+          : 'Queue kosong. Tidak ada simpul yang menunggu.';
 
       this.currentDisplay.textContent =
         '';
@@ -66,16 +168,16 @@ export class BfsControlsView {
     this.currentDisplay.textContent =
       `Sedang diproses: ${state.currentNode}`;
 
-    if (
-      state.availableNeighbors.length > 0
-    ) {
+    if (activePhase === 'neighbors') {
       this.phaseMessage.textContent =
-        `Amati graph dan temukan semua tetangga ` +
-        `${state.currentNode} yang belum ditemukan.`;
-    } else {
-      this.phaseMessage.textContent =
-        `Semua tetangga baru dari ${state.currentNode} ` +
-        'sudah ditemukan. Selesaikan pemeriksaan.';
+        `Amati edge pada graph. Temukan semua tetangga ` +
+        `${state.currentNode} yang belum pernah ditemukan.`;
+
+      return;
     }
+
+    this.phaseMessage.textContent =
+      `Semua tetangga baru dari ${state.currentNode} ` +
+      'sudah ditemukan. Selesaikan pemeriksaan untuk melanjutkan.';
   }
 }
