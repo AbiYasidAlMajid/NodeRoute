@@ -9,6 +9,22 @@
       "file": "./data/levels/tree-01.json"
     },
     {
+      "id": "tree-02",
+      "title": "Pesan di Tengah Cabang",
+      "worldLabel": "Dunia Tree",
+      "mode": "inorder",
+      "description": "Temukan pola Kiri, Root, lalu Kanan.",
+      "file": "./data/levels/tree-02.json"
+    },
+    {
+      "id": "tree-03",
+      "title": "Paket Terakhir di Root",
+      "worldLabel": "Dunia Tree",
+      "mode": "postorder",
+      "description": "Temukan pola Kiri, Kanan, lalu Root.",
+      "file": "./data/levels/tree-03.json"
+    },
+    {
       "id": "bfs-01",
       "title": "Paket yang Hilang",
       "worldLabel": "Dunia Graph",

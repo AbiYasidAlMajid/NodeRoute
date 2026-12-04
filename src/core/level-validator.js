@@ -1,6 +1,6 @@
 import { LevelValidationError } from "./level-validation-error.js";
 
-const SUPPORTED_MODES = ["preorder", "bfs"];
+const SUPPORTED_MODES = ["preorder", "inorder", "postorder", "bfs"];
 
 export class LevelValidator {
   validate(level) {
@@ -195,7 +195,7 @@ export class LevelValidator {
       return;
     }
 
-    if (level.mode === "preorder") {
+    if (["preorder", "inorder", "postorder"].includes(level.mode)) {
       this.requireNonNegativeInteger(
         level.scoring,
         "threeStarsMaxDeviations",
@@ -264,8 +264,8 @@ export class LevelValidator {
   }
 
   validateModeSpecificFields(level, errors) {
-    if (level.mode === "preorder") {
-      this.validatePreorder(level, errors);
+    if (["preorder", "inorder", "postorder"].includes(level.mode)) {
+      this.validateTreeTraversal(level, errors);
     }
 
     if (level.mode === "bfs") {
@@ -273,10 +273,10 @@ export class LevelValidator {
     }
   }
 
-  validatePreorder(level, errors) {
+  validateTreeTraversal(level, errors) {
     if (!Array.isArray(level.optimalOrder)) {
       errors.push(
-        "Level pre-order harus memiliki " + "optimalOrder berupa array.",
+        "Level Tree Traversal harus memiliki " + "optimalOrder berupa array.",
       );
 
       return;

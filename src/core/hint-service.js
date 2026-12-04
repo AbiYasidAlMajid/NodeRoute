@@ -1,3 +1,5 @@
+const TREE_MODES = ['preorder', 'inorder', 'postorder'];
+
 export class HintService {
   getHint(state) {
     const nextLevel = Math.min(state.hintLevel + 1, 3);
@@ -6,48 +8,49 @@ export class HintService {
     state.hintsUsed += 1;
     state.highlightedNode = null;
 
-    if (state.level.mode === "preorder") {
+    if (TREE_MODES.includes(state.level.mode)) {
       return this.getTreeHint(state, nextLevel);
     }
 
-    if (state.level.mode === "bfs") {
+    if (state.level.mode === 'bfs') {
       return this.getBfsHint(state, nextLevel);
     }
 
     return {
       level: nextLevel,
-      title: "Petunjuk",
-      message: "Perhatikan kembali tujuan level.",
+      title: 'Petunjuk',
+      message: 'Perhatikan kembali tujuan level.'
     };
   }
 
   getTreeHint(state, level) {
     const nextIndex = state.visited.length;
     const nextNode = state.level.optimalOrder[nextIndex];
+    const traversalName = this.getTraversalName(state.level.mode);
 
     if (!nextNode) {
       return {
         level,
-        title: "Pola sudah lengkap",
+        title: 'Pola sudah lengkap',
         message:
-          "Semua simpul telah dikunjungi. Bandingkan urutanmu dengan urutan pre-order.",
+          `Semua simpul telah dikunjungi. Bandingkan urutanmu ` +
+          `dengan urutan ${traversalName}.`
       };
     }
 
     if (level === 1) {
       return {
         level,
-        title: "Petunjuk konsep",
-        message:
-          "Pre-order mengunjungi root terlebih dahulu, kemudian cabang kiri, dan terakhir cabang kanan.",
+        title: 'Petunjuk konsep',
+        message: this.getTreeConceptMessage(state.level.mode)
       };
     }
 
     if (level === 2) {
       return {
         level,
-        title: "Petunjuk arah",
-        message: this.getTreeDirectionMessage(state, nextNode),
+        title: 'Petunjuk arah',
+        message: this.getTreeDirectionMessage(state, nextNode)
       };
     }
 
@@ -55,32 +58,58 @@ export class HintService {
 
     return {
       level,
-      title: "Petunjuk langsung",
+      title: 'Petunjuk langsung',
       message: `Coba kunjungi simpul ${nextNode} berikutnya.`,
-      nodeId: nextNode,
+      nodeId: nextNode
     };
   }
 
-  getTreeDirectionMessage(state, nextNode) {
-    if (state.visited.length === 0) {
-      return "Mulailah dari simpul paling atas, yaitu root.";
-    }
+  getTraversalName(mode) {
+    const labels = {
+      preorder: 'pre-order',
+      inorder: 'in-order',
+      postorder: 'post-order'
+    };
 
+    return labels[mode] ?? 'Tree Traversal';
+  }
+
+  getTreeConceptMessage(mode) {
+    const messages = {
+      preorder: 'Pre-order menggunakan pola Root, Kiri, lalu Kanan.',
+      inorder: 'In-order menggunakan pola Kiri, Root, lalu Kanan.',
+      postorder: 'Post-order menggunakan pola Kiri, Kanan, lalu Root.'
+    };
+
+    return (
+      messages[mode] ??
+      'Perhatikan urutan kunjungan root dan kedua cabangnya.'
+    );
+  }
+
+  getTreeDirectionMessage(state, nextNode) {
     const node = state.level.nodes.find((item) => item.id === nextNode);
 
     if (!node) {
-      return "Periksa kembali cabang yang belum selesai.";
+      return 'Perhatikan kembali bagian pohon yang belum dikunjungi.';
+    }
+
+    if (node.y < 0.25) {
+      return (
+        'Perhatikan posisi root dan tentukan kapan root dikunjungi ' +
+        'pada pola traversal ini.'
+      );
     }
 
     if (node.x < 0.5) {
-      return "Periksa bagian kiri pohon yang belum selesai.";
+      return 'Perhatikan bagian kiri pohon yang belum selesai.';
     }
 
     if (node.x > 0.5) {
-      return "Periksa bagian kanan pohon yang belum selesai.";
+      return 'Perhatikan bagian kanan pohon yang belum selesai.';
     }
 
-    return "Periksa simpul root sebelum melanjutkan ke cabang.";
+    return 'Perhatikan kembali urutan root dan kedua cabangnya.';
   }
 
   getBfsHint(state, level) {
@@ -90,34 +119,33 @@ export class HintService {
       if (!frontNode) {
         return {
           level,
-          title: "Queue kosong",
-          message: "Tidak ada simpul yang menunggu untuk diproses.",
+          title: 'Queue kosong',
+          message: 'Tidak ada simpul yang menunggu untuk diproses.'
         };
       }
 
       if (level === 1) {
         return {
           level,
-          title: "Petunjuk konsep",
-          message: "BFS mengambil simpul dari depan Queue.",
+          title: 'Petunjuk konsep',
+          message: 'BFS mengambil simpul dari depan Queue.'
         };
       }
 
       if (level === 2) {
         return {
           level,
-          title: "Petunjuk arah",
-          message:
-            "Gunakan tombol Proses bagian depan untuk memulai pemeriksaan.",
+          title: 'Petunjuk arah',
+          message: 'Gunakan tombol Proses bagian depan untuk memulai pemeriksaan.'
         };
       }
 
       return {
         level,
-        title: "Petunjuk langsung",
+        title: 'Petunjuk langsung',
         message:
           `Simpul ${frontNode} berada di depan Queue. ` +
-          "Tekan Proses bagian depan.",
+          'Tekan Proses bagian depan.'
       };
     }
 
@@ -126,30 +154,29 @@ export class HintService {
     if (!nextNeighbor) {
       return {
         level,
-        title: "Pemeriksaan selesai",
+        title: 'Pemeriksaan selesai',
         message:
-          "Semua tetangga baru sudah ditemukan. " +
-          "Tekan Selesai mencari tetangga.",
+          'Semua tetangga baru sudah ditemukan. ' +
+          'Tekan Selesai mencari tetangga.'
       };
     }
 
     if (level === 1) {
       return {
         level,
-        title: "Petunjuk konsep",
+        title: 'Petunjuk konsep',
         message:
-          `Periksa edge yang terhubung langsung ` +
-          `dengan ${state.currentNode}.`,
+          `Periksa edge yang terhubung langsung dengan ${state.currentNode}.`
       };
     }
 
     if (level === 2) {
       return {
         level,
-        title: "Petunjuk arah",
+        title: 'Petunjuk arah',
         message:
-          "Cari tetangga yang belum pernah ditemukan " +
-          "dan belum berada di Queue.",
+          'Cari tetangga yang belum pernah ditemukan ' +
+          'dan belum berada di Queue.'
       };
     }
 
@@ -157,11 +184,11 @@ export class HintService {
 
     return {
       level,
-      title: "Petunjuk langsung",
+      title: 'Petunjuk langsung',
       message:
-        `Salah satu tetangga baru yang dapat ` +
-        `dimasukkan adalah ${nextNeighbor}.`,
-      nodeId: nextNeighbor,
+        `Salah satu tetangga baru yang dapat dimasukkan adalah ` +
+        `${nextNeighbor}.`,
+      nodeId: nextNeighbor
     };
   }
 
